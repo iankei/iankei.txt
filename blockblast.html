@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>俄羅斯方塊</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .game-container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .game-board {
+            width: 300px;
+            height: 600px;
+            background-color: #111;
+            border: 2px solid #444;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(20, 1fr);
+            width: 100%;
+            height: 100%;
+            gap: 1px;
+        }
+        
+        .cell {
+            background-color: #222;
+            border-radius: 2px;
+        }
+        
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 150px;
+        }
+        
+        .next-piece {
+            width: 120px;
+            height: 120px;
+            background-color: #111;
+            border: 2px solid #444;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 1px;
+        }
+        
+        .stats {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        button {
+            padding: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        /* 方塊顏色 */
+        .I { background-color: #00f0f0; } /* 青色 */
+        .O { background-color: #f0f000; } /* 黃色 */
+        .T { background-color: #a000f0; } /* 紫色 */
+        .S { background-color: #00f000; } /* 綠色 */
+        .Z { background-color: #f00000; } /* 紅色 */
+        .J { background-color: #0000f0; } /* 藍色 */
+        .L { background-color: #f0a000; } /* 橙色 */
+        
+        /* 遊戲結束遮罩 */
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            display: none;
+        }
+        
+        .game-over h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+        
+        .level-display {
+            font-size: 24px;
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-board">
+            <div class="grid" id="grid"></div>
+            <div class="game-over" id="gameOver">
+                <h2>遊戲結束!</h2>
+                <p>分數: <span id="finalScore">0</span></p>
+                <button onclick="restartGame()">重新開始</button>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="level-display">
+                <div>等級: <span id="level">1</span></div>
+            </div>
+            
+            <div>
+                <h3>下一個:</h3>
+                <div class="next-piece" id="nextPiece"></div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <span>分數:</span>
+                    <span id="score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>行數:</span>
+                    <span id="lines">0</span>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button onclick="pauseGame()">暫停/繼續</button>
+                <button onclick="newGame()">新遊戲</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 遊戲配置
+        const COLS = 10;
+        const ROWS = 20;
+        const EMPTY = 'empty';
+        
+        // 七種方塊定義
+        const PIECES = {
+            I: [
+                [0, 0, 0, 0],
+                [1, 1, 1, 1],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0]
+            ],
+            O: [
+                [1, 1],
+                [1, 1]
+            ],
+            T: [
+                [0, 1, 0],
+                [1, 1, 1],
+                [0, 0, 0]
+            ],
+            S: [
+                [0, 1, 1],
+                [1, 1, 0],
+                [0, 0, 0]
+            ],
+            Z: [
+                [1, 1, 0],
+                [0, 1, 1],
+                [0, 0, 0]
+            ],
+            J: [
+                [1, 0, 0],
+                [1, 1, 1],
+                [0, 0, 0]
+            ],
+            L: [
+                [0, 0, 1],
+                [1, 1, 1],
+                [0, 0, 0]
+            ]
+        };
+        
+        // 遊戲狀態
+        let board = [];
+        let currentPiece = null;
+        let nextPiece = null;
+        let score = 0;
+        let lines = 0;
+        let level = 1;
+        let gameInterval = null;
+        let isPaused = false;
+        let gameOver = false;
+        
+        // 初始化遊戲
+        function initGame() {
+            createBoard();
+            createGrid();
+            generateNewPiece();
+            updateNextPieceDisplay();
+            updateStats();
+            startGameLoop();
+        }
+        
+        // 創建遊戲板
+        function createBoard() {
+            board = [];
+            for (let row = 0; row < ROWS; row++) {
+                board[row] = [];
+                for (let col = 0; col < COLS; col++) {
+                    board[row][col] = EMPTY;
+                }
+            }
+        }
+        
+        // 創建網格元素
+        function createGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            for (let row = 0; row < ROWS; row++) {
+                for (let col = 0; col < COLS; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    grid.appendChild(cell);
+                }
+            }
+        }
+        
+        // 生成新的方塊
+        function generateNewPiece() {
+            const pieceTypes = Object.keys(PIECES);
+            const randomType = pieceTypes[Math.floor(Math.random() * pieceTypes.length)];
+            
+            if (!nextPiece) {
+                // 第一次生成
+                currentPiece = {
+                    type: randomType,
+                    shape: PIECES[randomType],
+                    row: 0,
+                    col: Math.floor(COLS / 2) - Math.floor(PIECES[randomType][0].length / 2)
+                };
+                // 生成下一個方塊
+                const nextType = pieceTypes[Math.floor(Math.random() * pieceTypes.length)];
+                nextPiece = {
+                    type: nextType,
+                    shape: PIECES[nextType]
+                };
+            } else {
+                // 使用下一個方塊
+                currentPiece = {
+                    type: nextPiece.type,
+                    shape: nextPiece.shape,
+                    row: 0,
+                    col: Math.floor(COLS / 2) - Math.floor(nextPiece.shape[0].length / 2)
+                };
+                // 生成新的下一個方塊
+                const nextType = pieceTypes[Math.floor(Math.random() * pieceTypes.length)];
+                nextPiece = {
+                    type: nextType,
+                    shape: PIECES[nextType]
+                };
+            }
+            
+            // 檢查遊戲是否結束
+            if (!isValidPosition(currentPiece.row, currentPiece.col, currentPiece.shape)) {
+                endGame();
+                return;
+            }
+        }
+        
+        // 更新下一個方塊顯示
+        function updateNextPieceDisplay() {
+            const nextPieceContainer = document.getElementById('nextPiece');
+            nextPieceContainer.innerHTML = '';
+            
+            if (!nextPiece) return;
+            
+            const shape = nextPiece.shape;
+            const size = Math.max(shape.length, shape[0].length);
+            
+            for (let row = 0; row < 4; row++) {
+                for (let col = 0; col < 4; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    if (row < shape.length && col < shape[row].length && shape[row][col]) {
+                        cell.classList.add(nextPiece.type);
+                    }
+                    nextPieceContainer.appendChild(cell);
+                }
+            }
+        }
+        
+        // 開始遊戲循環
+        function startGameLoop() {
+            if (gameInterval) clearInterval(gameInterval);
+            const speed = Math.max(100, 1000 - (level - 1) * 100); // 隨等級增加速度
+            gameInterval = setInterval(moveDown, speed);
+        }
+        
+        // 向下移動
+        function moveDown() {
+            if (isPaused || gameOver) return;
+            
+            const newRow = currentPiece.row + 1;
+            if (isValidPosition(newRow, currentPiece.col, currentPiece.shape)) {
+                currentPiece.row = newRow;
+                render();
+            } else {
+                placePiece();
+                clearLines();
+                generateNewPiece();
+                updateNextPieceDisplay();
+                if (!gameOver) {
+                    render();
+                }
+            }
+        }
+        
+        // 向左移動
+        function moveLeft() {
+            if (isPaused || gameOver) return;
+            
+            const newCol = currentPiece.col - 1;
+            if (isValidPosition(currentPiece.row, newCol, currentPiece.shape)) {
+                currentPiece.col = newCol;
+                render();
+            }
+        }
+        
+        // 向右移動
+        function moveRight() {
+            if (isPaused || gameOver) return;
+            
+            const newCol = currentPiece.col + 1;
+            if (isValidPosition(currentPiece.row, newCol, currentPiece.shape)) {
+                currentPiece.col = newCol;
+                render();
+            }
+        }
+        
+        // 旋轉方塊
+        function rotate() {
+            if (isPaused || gameOver) return;
+            
+            const rotatedShape = rotateMatrix(currentPiece.shape);
+            if (isValidPosition(currentPiece.row, currentPiece.col, rotatedShape)) {
+                currentPiece.shape = rotatedShape;
+                render();
+            }
+        }
+        
+        // 旋轉矩陣
+        function rotateMatrix(matrix) {
+            const N = matrix.length;
+            const result = Array(N).fill().map(() => Array(N).fill(0));
+            
+            for (let i = 0; i < N; i++) {
+                for (let j = 0; j < N; j++) {
+                    result[j][N - 1 - i] = matrix[i][j];
+                }
+            }
+            return result;
+        }
+        
+        // 檢查位置是否有效
+        function isValidPosition(row, col, shape) {
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[r].length; c++) {
+                    if (shape[r][c]) {
+                        const newRow = row + r;
+                        const newCol = col + c;
+                        
+                        // 檢查邊界
+                        if (newCol < 0 || newCol >= COLS || newRow >= ROWS) {
+                            return false;
+                        }
+                        
+                        // 檢查是否與已放置的方塊重疊
+                        if (newRow >= 0 && board[newRow][newCol] !== EMPTY) {
+                            return false;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+        
+        // 放置方塊
+        function placePiece() {
+            for (let r = 0; r < currentPiece.shape.length; r++) {
+                for (let c = 0; c < currentPiece.shape[r].length; c++) {
+                    if (currentPiece.shape[r][c]) {
+                        const row = currentPiece.row + r;
+                        const col = currentPiece.col + c;
+                        if (row >= 0) {
+                            board[row][col] = currentPiece.type;
+                        }
+                    }
+                }
+            }
+        }
+        
+        // 清除完整行
+        function clearLines() {
+            let linesCleared = 0;
+            
+            for (let row = ROWS - 1; row >= 0; row--) {
+                if (board[row].every(cell => cell !== EMPTY)) {
+                    // 移除這一行
+                    board.splice(row, 1);
+                    // 在頂部添加新行
+                    board.unshift(Array(COLS).fill(EMPTY));
+                    linesCleared++;
+                    row++; // 重新檢查當前行
+                }
+            }
+            
+            if (linesCleared > 0) {
+                // 更新分數
+                const linePoints = [0, 40, 100, 300, 1200]; // 1, 2, 3, 4 行的分數
+                score += linePoints[linesCleared] * level;
+                lines += linesCleared;
+                
+                // 更新等級
+                level = Math.floor(lines / 10) + 1;
+                
+                updateStats();
+                startGameLoop(); // 更新速度
+            }
+        }
+        
+        // 渲染遊戲板
+        function render() {
+            // 清空網格
+            const cells = document.querySelectorAll('.cell:not(#nextPiece .cell)');
+            cells.forEach(cell => {
+                cell.className = 'cell';
+            });
+            
+            // 渲染已放置的方塊
+            for (let row = 0; row < ROWS; row++) {
+                for (let col = 0; col < COLS; col++) {
+                    if (board[row][col] !== EMPTY) {
+                        const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                        if (cell) {
+                            cell.classList.add(board[row][col]);
+                        }
+                    }
+                }
+            }
+            
+            // 渲染當前方塊
+            if (currentPiece) {
+                for (let r = 0; r < currentPiece.shape.length; r++) {
+                    for (let c = 0; c < currentPiece.shape[r].length; c++) {
+                        if (currentPiece.shape[r][c]) {
+                            const row = currentPiece.row + r;
+                            const col = currentPiece.col + c;
+                            if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
+                                const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                                if (cell) {
+                                    cell.classList.add(currentPiece.type);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        // 更新統計資訊
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('lines').textContent = lines;
+            document.getElementById('level').textContent = level;
+        }
+        
+        // 結束遊戲
+        function endGame() {
+            gameOver = true;
+            clearInterval(gameInterval);
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('gameOver').style.display = 'flex';
+        }
+        
+        // 暫停/繼續遊戲
+        function pauseGame() {
+            isPaused = !isPaused;
+            if (isPaused) {
+                clearInterval(gameInterval);
+            } else {
+                startGameLoop();
+            }
+        }
+        
+        // 新遊戲
+        function newGame() {
+            clearInterval(gameInterval);
+            score = 0;
+            lines = 0;
+            level = 1;
+            isPaused = false;
+            gameOver = false;
+            document.getElementById('gameOver').style.display = 'none';
+            initGame();
+        }
+        
+        // 重新開始（從遊戲結束畫面）
+        function restartGame() {
+            newGame();
+        }
+        
+        // 鍵盤控制
+        document.addEventListener('keydown', (e) => {
+            if (gameOver) return;
+            
+            switch(e.key) {
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    moveLeft();
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    moveRight();
+                    break;
+                case 'ArrowDown':
+                    e.preventDefault();
+                    moveDown();
+                    break;
+                case 'ArrowUp':
+                    e.preventDefault();
+                    rotate();
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    // 硬下降
+                    while (isValidPosition(currentPiece.row + 1, currentPiece.col, currentPiece.shape)) {
+                        currentPiece.row++;
+                    }
+                    placePiece();
+                    clearLines();
+                    generateNewPiece();
+                    updateNextPieceDisplay();
+                    render();
+                    break;
+                case 'p':
+                case 'P':
+                    pauseGame();
+                    break;
+            }
+        });
+        
+        // 開始遊戲
+        window.onload = newGame;
+    </script>
+</body>
+</html>
