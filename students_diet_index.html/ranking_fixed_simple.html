@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>各區餐廳排行榜 - 健康澳食</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#43c747",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#131f14",
+                        "accent-yellow": "#FFD700",
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "Noto Sans TC", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .fill-1 {
+            font-variation-settings: 'FILL' 1;
+        }
+        .district-content {
+            display: none;
+        }
+        /* 簡化的CSS選擇器 - 使用JavaScript替代 */
+        .district-content.active {
+            display: block;
+        }
+    </style>
+<script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 獲取所有地區按鈕
+            const districtButtons = document.querySelectorAll('.district-btn');
+            const districtContents = document.querySelectorAll('.district-content');
+            
+            // 初始化：顯示第一個地區
+            if (districtContents.length > 0) {
+                districtContents[0].classList.add('active');
+                if (districtButtons.length > 0) {
+                    districtButtons[0].classList.add('active');
+                }
+            }
+            
+            // 為每個按鈕添加點擊事件
+            districtButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('data-target');
+                    
+                    // 移除所有active類
+                    districtButtons.forEach(btn => btn.classList.remove('active'));
+                    districtContents.forEach(content => content.classList.remove('active'));
+                    
+                    // 添加active類到當前按鈕和內容
+                    this.classList.add('active');
+                    const targetContent = document.getElementById(targetId);
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                    
+                    // 更新URL hash
+                    window.location.hash = this.getAttribute('data-hash');
+                });
+            });
+            
+            // 檢查URL hash並激活對應地區
+            if (window.location.hash) {
+                const hash = window.location.hash.substring(1);
+                const targetButton = document.querySelector(`.district-btn[data-hash="#${hash}"]`);
+                if (targetButton) {
+                    targetButton.click();
+                }
+            }
+        });
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen">
+<div class="layout-container flex h-full grow flex-col">
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 md:px-20 py-4 sticky top-0 z-50">
+<div class="flex items-center gap-4 text-primary">
+<div class="size-8">
+<svg fill="currentColor" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z"></path>
+</svg>
+</div>
+<h2 class="text-slate-900 dark:text-white text-xl font-bold leading-tight tracking-tight">健康澳食</h2>
+</div>
+<div class="flex flex-1 justify-end gap-8">
+<nav class="hidden md:flex items-center gap-9">
+<a class="text-slate-700 dark:text-slate-300 text-sm font-medium hover:text-primary transition-colors" href="index.html">首頁</a>
+<a class="text-slate-700 dark:text-slate-300 text-sm font-medium hover:text-primary transition-colors" href="recommend.html">推薦餐點</a>
+<a class="text-primary text-sm font-bold border-b-2 border-primary pb-1" href="ranking_fixed_simple.html">餐廳排行</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="flex min-w-[84px] cursor-pointer items-center justify-center rounded-xl h-10 px-4 bg-primary text-white text-sm font-bold transition-transform hover:scale-105 active:scale-95">
+<span>登錄</span>
+</button>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 border-2 border-primary/20" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCKU9CADeHj_ghU_hwrcLFr9yhxNkHQ4pCk59kqwgHZkObcCyMpAle9GCrwiwRRwR-V4O7v2XP31gKwu8rzSYjWbwtH_iB4TSNddXJlxmJ7x8KtRwERhLVvEe3wNeQMONl3lHKYJcSe3Yc0LoV4U0dqdg1syFHZVsIDtKTbNiuoBQbqRsRDa_ZIQaqH51_2LtEAE72vhf_3FDCPDnCGjU-ZYvD_58m1yl7M3nwDPn6jeG4_gm4AJKVhq095JSdYqzcTt4WzlhdKqYzx");'></div>
+</div>
+</div>
+</header>
+<main class="max-w-[1200px] mx-auto w-full px-6 py-10">
+<div class="mb-10 text-center md:text-left">
+<h1 class="text-slate-900 dark:text-white text-4xl font-black leading-tight tracking-tight mb-3">各區餐廳排行榜</h1>
+<p class="text-slate-500 dark:text-slate-400 text-lg">根據學生口味、價格與健康程度綜合評分</p>
+</div>
+
+<!-- 地區選擇按鈕區 - 七個堂區 -->
+<div class="flex gap-3 mb-12 overflow-x-auto pb-4 no-scrollbar sticky top-20 bg-background-light dark:bg-background-dark z-40 py-2">
+<button class="district-btn flex h-11 shrink-0 items-center justify-center gap-x-2 rounded-full px-8 font-bold transition-all shadow-sm border border-slate-200 dark:border-slate-700 bg-primary text-white border-primary shadow-lg shadow-primary/20 active" data-target="content-huadima" data-hash="#huadima">
+<span class="material-symbols-outlined text-[20px]">location_on</span>
+<span>花地瑪堂區</span>
+</button>
+<button class="district-btn flex h-11 shrink-0 items-center justify-center gap-x-2 rounded-full px-8 font-bold transition-all shadow-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-primary hover:text-primary" data-target="content-cathedral" data-hash="#cathedral">
+<span class="material-symbols-outlined text-[20px]">location_on</span>
+<span>大堂區</span>
+</button>
+<button class="district-btn flex h-11 shrink-0 items-center justify-center gap-x-2 rounded-full px-8 font-bold transition-all shadow-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-primary hover:text-primary" data-target="content-fengshun" data-hash="#fengshun">
+<span class="material-symbols-outlined text-[20px]">location_on</span>
+<span>風順堂區</span>
+</button>
+<button class="district-btn flex h-11 shrink-0 items-center justify-center gap-x-2 rounded-full px-8 font-bold transition-all shadow-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-primary hover:text-primary" data-target="content-huawang" data-hash="#huawang">
+<span class="material-symbols-outlined text-[20px]">location_on</span>
+<span>花王堂區</span>
+</button>
+<button class="district-btn flex h-11 shrink-0 items-center justify-center gap-x-2 rounded-full px-8 font-bold transition-all shadow-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-primary hover:text-primary" data-target="content-wangde" data-hash="#wangde">
+<span class="material-symbols-outlined text-[20px]">location_on</span>
+<span>望德堂區</span>
+</button>
+<button class="district-btn flex h-11 shrink-0 items-center justify-center gap-x-2 rounded-full px-8 font-bold transition-all shadow-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-primary hover:text-primary" data-target="content-taipa" data-hash="#taipa">
+<span class="material-symbols-outlined text-[20px]">location_on</span>
+<span>氹仔</span>
+</button>
+<button class="district-btn flex h-11 shrink-0 items-center justify-center gap-x-2 rounded-full px-8 font-bold transition-all shadow-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-primary hover:text-primary" data-target="content-coloane" data-hash="#coloane">
+<span class="material-symbols-outlined text-[20px]">location_on</span>
+<span>路環</span>
+</button>
+</div>
+
+<!-- 花地瑪堂區內容 -->
+<section class="district-content active animate-in fade-in duration-500" id="content-huadima">
+<div class="flex items-center gap-4 mb-6 border-l-4 border-primary pl-4">
+<h2 class="text-2xl font-bold text-slate-900 dark:text-white">花地瑪堂區 Ranking</h2>
+<span class="text-slate-400 text-sm font-medium">Freguesia de Nossa Senhora de Fátima (北區)</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<div class="group flex flex-col md:flex-row items-stretch justify-between gap-6 rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(67,199,71,0.1)] transition-all border border-slate-100 dark:border-slate-800">
+<div class="flex flex-[1.5] flex-col justify-between gap-4">
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">TOP 1</span></div>
+<h3 class="text-slate-900 dark:text-white text-xl font-bold">新鴻发咖啡美食</h3>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+<p class="text-primary font-bold">MOP 51</p>
+<div class="flex items-center text-accent-yellow">
+<span class="material-symbols-outlined text-[18px] fill-1">star</span>
+<span class="material-symbols-outlined text-[18px] fill-1">star</span>
+<span class="material-symbols-outlined text-[18px] fill-1">star</span>
+<span class="material-symbols-outlined text-[18px] fill-1">star</span>
+<span class="material-symbols-outlined text-[18px]">star_half</span>
+</div>
+</div>
+<p class="text-slate-600 dark:text-slate-400 text-sm italic border-l-2 border-primary/30 pl-3 mt-1">"筷子基附近學生飯堂，評價高"</p>
+</div>
+<button class="flex items-center justify-center gap-2 rounded-xl h-10 px-6 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-primary hover:text-white transition-all w-fit font-bold text-sm">
+<span class="material-symbols-outlined text-[18px]">near_me</span><span>查看地圖</span>
+</button>
+</div>
+<div class="flex-1 min-h-[160px] bg-center bg-no-repeat bg-cover rounded-xl overflow-hidden relative group-hover:scale-[1.02] transition-transform" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDKrvX4TARUGhSNdRx-V8IkrwF7kx719GU0YRvW5gRva-jRbvGJovCVCED4vlud8WVZ4umYm-dvtUFC_UiRTjpzXtzDGLMzMVRFef0AfzsIiXgaZx8bhwclKfYDtxsjdm9BX-1lMGE09_BZQ3xeqsORTsN2RX2oH0gn17YfUTg9ArK9ZFdJ631XxFC_-3_1YhFyJ1Nx3C9lrc6huEIHpJI7dP2s3aAxdC0mk-Lzj55L3MgDxPtIlko24SXWqEgtngU2kZ8_vnnOt2n9");'></div>
+</div>
+</div>
+<p class="text-slate-500 mt-4">區域特色：北區是澳門人口密集區，茶餐廳、冰室選擇多，價格普遍親民，適合學生日常用餐。</p>
+</section>
+
+<!-- 大堂區內容 -->
+<section class="district-content animate-in fade-in duration-500" id="content-cathedral">
+<div class="flex items-center gap-4 mb-6 border-l-4 border-primary pl-4">
+<h2 class="text-2xl font-bold text-slate-900 dark:text-white">大堂區 Ranking</h2>
+<span class="text-slate-400 text-sm font-medium">Freguesia da Sé</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<div class="group flex flex-col md:flex-row items-stretch justify-between gap-6 rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(67,199,71,0.1)] transition-all border border-slate-100 dark:border-slate-800">
+<div class="flex flex-[1.5] flex-col justify-between gap-4">
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">TOP 1</span></div>
+<h3 class="text-slate-900 dark:text-white text-xl font-bold">金利食店</h3>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+<p class="text-primary font-bold">MOP 45</p>
+<div class="flex items-center text-accent-yellow">
+<span class="material-symbols-outlined text-[18px] fill-1">star</span>
+<span class="material-symbols-outlined text-[18px] fill-1">star</span>
+<span class="material-symbols-outlined text-[18px] fill-1">star</span>
+<span class="material-symbols-outlined text-[18px] fill-1">star</span>
+<span class="material-symbols-outlined text-[18px]">star_half</span>
+</div>
+</div>
+<p class="text-slate-600 dark:text-s
