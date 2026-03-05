@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>iankei's Game Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+            extend: {
+                colors: {
+                    "primary": "#ffc2e3",
+                    "primary-dark": "#ff8ab8",
+                    "accent": "#ffdd1a",
+                    "accent-soft": "#fff099",
+                    "background-light": "#fff5f9",
+                    "background-dark": "#2a1b22",
+                    "surface-light": "#ffffff",
+                    "surface-dark": "#3d2633",
+                    "text-light": "#5a3a4a",
+                    "text-dark": "#f5f0f2",
+                },
+                fontFamily: {
+                    "display": ["Fredoka", "sans-serif"],
+                    "body": ["Plus Jakarta Sans", "sans-serif"]
+                },
+                borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "2xl": "2rem", "3xl": "2.5rem", "full": "9999px"},
+                boxShadow: {
+                    'pillowy': '0 10px 25px -5px rgba(255, 194, 227, 0.5), 0 8px 10px -6px rgba(255, 194, 227, 0.3)',
+                    'pillowy-hover': '0 20px 30px -5px rgba(255, 194, 227, 0.6), 0 12px 12px -6px rgba(255, 194, 227, 0.4)',
+                    'card': '0 4px 20px rgba(0,0,0,0.05)',
+                    'card-hover': '0 10px 25px rgba(255, 194, 227, 0.4)',
+                }
+            },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer utilities {
+            .bg-sparkles {
+                background-image: radial-gradient(#ffdd1a 15%, transparent 16%), radial-gradient(#ffc2e3 15%, transparent 16%);
+                background-size: 60px 60px;
+                background-position: 0 0, 30px 30px;
+                opacity: 0.15;
+            }
+            .text-outline-white {
+                text-shadow: 2px 2px 0px #fff, -2px -2px 0px #fff, 2px -2px 0px #fff, -2px 2px 0px #fff;
+            }
+        }
+    </style>
+<style>::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #ffc2e3;
+            border-radius: 10px;
+            border: 2px solid #fff5f9;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #ff8ab8;
+        }
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        .floating-element-delayed {
+            animation: float 7s ease-in-out infinite 1s;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark font-body min-h-screen flex flex-col transition-colors duration-200 overflow-x-hidden relative">
+<div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+<div class="absolute -top-20 -left-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl opacity-50"></div>
+<div class="absolute top-1/2 -right-20 w-80 h-80 bg-accent/20 rounded-full blur-3xl opacity-50"></div>
+<div class="absolute bottom-0 left-1/3 w-full h-64 bg-gradient-to-t from-primary/10 to-transparent"></div>
+</div>
+<header class="sticky top-4 z-50 w-full px-4 md:px-6">
+<div class="max-w-[1280px] mx-auto bg-surface-light/70 dark:bg-surface-dark/80 backdrop-blur-xl border border-white/60 dark:border-white/10 rounded-full shadow-sm px-6 h-16 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="size-10 rounded-full bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center text-white shadow-lg rotate-3 hover:rotate-12 transition-transform">
+<span class="material-symbols-outlined filled">videogame_asset</span>
+</div>
+<h1 class="text-xl font-display font-bold tracking-tight text-text-light dark:text-text-dark">iankei<span class="text-primary-dark">.center</span></h1>
+</div>
+<nav class="hidden md:flex items-center gap-2 bg-white/50 dark:bg-black/20 p-1.5 rounded-full border border-white/20">
+<a class="px-5 py-1.5 rounded-full text-sm font-bold text-text-light hover:bg-white hover:shadow-sm transition-all" href="index.html">Games</a>
+<a class="px-5 py-1.5 rounded-full text-sm font-bold text-text-light/70 hover:text-text-light hover:bg-white hover:shadow-sm transition-all" href="#">Leaderboard</a>
+<a class="px-5 py-1.5 rounded-full text-sm font-bold text-text-light/70 hover:text-text-light hover:bg-white hover:shadow-sm transition-all" href="#">About</a>
+</nav>
+<div class="flex items-center gap-3">
+<button class="flex items-center justify-center size-10 rounded-full bg-white dark:bg-white/10 text-primary-dark hover:scale-110 transition-transform shadow-sm">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</button>
+<button class="hidden sm:flex h-10 items-center justify-center px-6 rounded-full bg-gradient-to-r from-accent to-yellow-400 hover:from-yellow-300 hover:to-accent text-white text-sm font-display font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                    Sign In
+                </button>
+<button class="sm:hidden flex items-center justify-center size-10 rounded-full bg-white dark:bg-white/10 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">menu</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-grow flex flex-col items-center w-full z-10">
+<section class="w-full max-w-[1280px] px-4 md:px-6 py-8 md:py-12">
+<div class="relative overflow-hidden rounded-[3rem] bg-gradient-to-b from-primary/30 via-white to-white dark:from-surface-dark dark:to-background-dark min-h-[500px] flex flex-col items-center justify-center text-center p-8 md:p-12 shadow-pillowy border-4 border-white dark:border-white/5">
+<div class="absolute inset-0 z-0 bg-sparkles mix-blend-multiply opacity-30"></div>
+<div class="absolute top-10 left-10 text-accent/40 floating-element">
+<span class="material-symbols-outlined text-6xl">cloud</span>
+</div>
+<div class="absolute bottom-20 right-10 text-primary/40 floating-element-delayed">
+<span class="material-symbols-outlined text-6xl">favorite</span>
+</div>
+<div class="absolute top-20 right-20 size-4 rounded-full bg-accent animate-ping opacity-50"></div>
+<div class="absolute bottom-1/3 left-20 size-6 rounded-full bg-primary animate-bounce opacity-60" style="animation-duration: 3s;"></div>
+<div class="relative z-10 max-w-3xl flex flex-col items-center gap-6">
+<div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-white/10 backdrop-blur-md border border-white shadow-sm transform -rotate-2 hover:rotate-0 transition-transform cursor-default">
+<span class="size-3 rounded-full bg-accent animate-pulse shadow-[0_0_10px_#ffdd1a]"></span>
+<span class="text-xs font-bold text-primary-dark dark:text-primary tracking-wide uppercase">New Cute Games Added Weekly!</span>
+</div>
+<h1 class="font-display text-5xl md:text-7xl font-black text-text-light dark:text-white leading-[1.1] tracking-tight drop-shadow-sm">
+                        play fun and <br/>
+<span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-dark via-primary to-accent drop-shadow-sm relative inline-block transform rotate-2">
+                            enjoyable
+                            <svg class="absolute w-full h-3 -bottom-1 left-0 text-accent" preserveAspectRatio="none" viewBox="0 0 100 10">
+<path d="M0 5 Q 50 10 100 5" fill="none" stroke="currentColor" stroke-width="3"></path>
+</svg>
+</span>
+</h1>
+<p class="text-xl text-gray-600 dark:text-white/80 max-w-lg leading-relaxed font-medium">
+                        Welcome to the cutest collection of casual games! Dive into a world of simple, bubbly fun designed just for you.
+                    </p>
+<div class="flex flex-col sm:flex-row gap-4 mt-4 w-full sm:w-auto">
+<a href="#featured-games" class="h-14 px-8 rounded-full bg-gradient-to-b from-primary to-primary-dark hover:to-primary text-white font-display font-bold text-lg transition-all shadow-pillowy hover:shadow-pillowy-hover hover:-translate-y-1 flex items-center justify-center gap-2 group ring-4 ring-white/30">
+<span class="material-symbols-outlined group-hover:rotate-12 transition-transform filled">play_circle</span>
+                            Start Playing
+                        </a>
+<button class="h-14 px-8 rounded-full bg-white hover:bg-gray-50 text-text-light font-display font-bold text-lg transition-all shadow-sm hover:shadow-md border-2 border-gray-100 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-accent">trophy</span>
+                            Leaderboard
+                        </button>
+</div>
+</div>
+</div>
+</section>
+<section class="w-full max-w-[1280px] px-6 pb-24 pt-10" id="featured-games">
+<div class="flex items-center justify-between mb-10">
+<div class="flex items-center gap-4">
+<div class="size-12 rounded-2xl bg-accent-soft flex items-center justify-center text-yellow-700 shadow-inner rotate-3">
+<span class="material-symbols-outlined text-3xl filled">star</span>
+</div>
+<h2 class="font-display text-3xl md:text-4xl font-bold text-text-light dark:text-text-dark">Featured Games</h2>
+</div>
+<a class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-primary/10 text-sm font-bold text-primary-dark dark:text-primary transition-colors border border-gray-100 dark:border-transparent shadow-sm" href="#">
+                    View All <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+<article class="group relative bg-surface-light dark:bg-surface-dark rounded-[2.5rem] p-5 shadow-card hover:shadow-card-hover hover:-translate-y-2 transition-all duration-300 border border-primary/10 flex flex-col h-full">
+<div class="aspect-[4/3] w-full rounded-[2rem] overflow-hidden bg-gradient-to-br from-green-100 to-green-50 dark:from-green-900/30 dark:to-green-900/10 mb-5 relative ring-4 ring-white dark:ring-white/5 shadow-inner">
+<img alt="Green playful snake illustration 3d render" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-in-out" data-alt="Green playful snake illustration 3d render" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxF0Rq_r45qcEZNZVy_-6Zwr9ooAO4rSH1FAq8rDv2D-yVi6aH2i9a--L_MC8luyCdFKrqb44H_1bcwvU1kdQ3WM5wcPmTlu_r3r_l3DtRUMxj96OorX-ZFu6NYcjDcvA6UyCLt3JvnZUxqX4426wniyEbpSy1jezF1zJUAKfwHyD5BCVBkyZNmfLbDo84_aR5i6VC6Z9G5nNCqezWwBI4iFya3_rxNmMqE9mItNhadMMQJyjZpYmyiF8RnMqC-B9hMDO8IorAmVr2"/>
+<div class="absolute top-4 right-4 bg-white/90 dark:bg-black/80 backdrop-blur text-xs font-bold px-3 py-1.5 rounded-full shadow-sm text-green-700">
+                            Arcade
+                        </div>
+</div>
+<div class="flex flex-col flex-grow px-2">
+<h3 class="font-display text-2xl font-bold text-text-light dark:text-text-dark mb-2">Snake</h3>
+<p class="text-gray-500 dark:text-gray-400 text-sm mb-6 line-clamp-2 font-medium">
+                            The classic retro challenge. Eat apples and grow longer without hitting your tail!
+                        </p>
+<div class="mt-auto flex items-center justify-between">
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-100 dark:border-yellow-900/30">
+<span class="material-symbols-outlined text-[18px] text-accent fill-current filled">star</span>
+<span class="text-yellow-700 dark:text-yellow-400 text-sm font-bold">4.9</span>
+</div>
+<a href="snake.html" class="h-10 px-6 rounded-xl bg-accent hover:bg-yellow-300 text-yellow-900 text-sm font-bold transition-all shadow-sm hover:shadow-md transform active:scale-95 flex items-center justify-center">
+                                Play Now
+                            </a>
+</div>
+</div>
+</article>
+<article class="group relative bg-surface-light dark:bg-surface-dark rounded-[2.5rem] p-5 shadow-card hover:shadow-card-hover hover:-translate-y-2 transition-all duration-300 border border-primary/10 flex flex-col h-full">
+<div class="aspect-[4/3] w-full rounded-[2rem] overflow-hidden bg-gradient-to-br from-blue-100 to-indigo-50 dark:from-blue-900/30 dark:to-blue-900/10 mb-5 relative ring-4 ring-white dark:ring-white/5 shadow-inner">
+<img alt="Colorful toy blocks stacked abstractly" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-in-out" data-alt="Colorful toy blocks stacked abstractly" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDuPPOmv1wbv_u6GEsYIRzFcApTxwZEnBF4lf6f4l9esLbs-CepvDX7LAzxKBxyGhLw9DYUjf25dWNA2j02kAxM59etduFOwUpFsN-pRR4Cmp4IQp2CZqS7xM4FIJX-R56CnS0fIgQR-IsJl9xMyE7Uu2H2vXCbAibFyegLr9G9K6oucxGEhHFtabiBctKGHrzwU2D_fb2bUgc8XVuCc2DUmTjMPOHgFj3NKTuAqKVkFqALFLV7fQoGbXisPFgxkPG9FZREjaLpg5Sf"/>
+<div class="absolute top-4 right-4 bg-white/90 dark:bg-black/80 backdrop-blur text-xs font-bold px-3 py-1.5 rounded-full shadow-sm text-blue-700">
+                            Puzzle
+                        </div>
+</div>
+<div class="flex flex-col flex-grow px-2">
+<h3 class="font-display text-2xl font-bold text-text-light dark:text-text-dark mb-2">Blockblast</h3>
+<p class="text-gray-500 dark:text-gray-400 text-sm mb-6 line-clamp-2 font-medium">
+                            Clear lines and score high in this addictive geometric puzzle game.
+                        </p>
+<div class="mt-auto flex items-center justify-between">
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-100 dark:border-yellow-900/30">
+<span class="material-symbols-outlined text-[18px] text-accent fill-current filled">star</span>
+<span class="text-yellow-700 dark:text-yellow-400 text-sm font-bold">4.7</span>
+</div>
+<a href="blockblast.html" class="h-10 px-6 rounded-xl bg-accent hover:bg-yellow-300 text-yellow-900 text-sm font-bold transition-all shadow-sm hover:shadow-md transform active:scale-95 flex items-center justify-center">
+                                Play Now
+                            </a>
+</div>
+</div>
+</article>
+<article class="group relative bg-surface-light dark:bg-surface-dark rounded-[2.5rem] p-5 shadow-card hover:shadow-card-hover hover:-translate-y-2 transition-all duration-300 border border-primary/10 flex flex-col h-full">
+<div class="aspect-[4/3] w-full rounded-[2rem] overflow-hidden bg-gradient-to-br from-primary/20 to-pink-50 dark:from-pink-900/30 dark:to-pink-900/10 mb-5 relative ring-4 ring-white dark:ring-white/5 shadow-inner">
+<img alt="Pattern of colorful matching cards face down" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-in-out" data-alt="Pattern of colorful matching cards face down" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAe9FgpV6y5LOrhq5RC9Z-AxUs66XgwXDZZ81Y3xTASfleMyNBXdjhJBmVHnhPy_V3VxaHYCyhyFuHcRYixJEsSAenDHt4MkHRmDY64WRGkZXQYpp8GQsf6KAqIBg0Hi4DeO8qNxSFIlkwRxH9vhMHdfPubNrrQXjlLhvQEeWPTuYVaKnk0Cgbk1iugupFbyuItiIsWYtZARIOaobXDBRI69wLAUJdhp55Yu8jS1MdN2U1Wb2ox2DZYI6VFR0ICo6U2Z7MwKUpEHfQ"/>
+<div class="absolute top-4 right-4 bg-white/90 dark:bg-black/80 backdrop-blur text-xs font-bold px-3 py-1.5 rounded-full shadow-sm text-pink-700">
+                            Memory
+                        </div>
+</div>
+<div class="flex flex-col flex-grow px-2">
+<h3 class="font-display text-2xl font-bold text-text-light dark:text-text-dark mb-2">Matching Game</h3>
+<p class="text-gray-500 dark:text-gray-400 text-sm mb-6 line-clamp-2 font-medium">
+                            Test your memory skills by finding pairs in the shortest time possible.
+                        </p>
+<div class="mt-auto flex items-center justify-between">
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-100 dark:border-yellow-900/30">
+<span class="material-symbols-outlined text-[18px] text-accent fill-current filled">star</span>
+<span class="text-yellow-700 dark:text-yellow-400 text-sm font-bold">4.8</span>
+</div>
+<a href="matchc.html" class="h-10 px-6 rounded-xl bg-accent hover:bg-yellow-300 text-yellow-900 text-sm font-bold transition-all shadow-sm hover:shadow-md transform active:scale-95 flex items-center justify-center">
+                                Play Now
+                            </a>
+</div>
+</div>
+</article>
+<article class="group relative bg-white/40 dark:bg-surface-dark/40 rounded-[2.5rem] p-5 border-2 border-dashed border-primary/30 hover:border-primary flex flex-col h-full items-center justify-center text-center min-h-[400px] hover:bg-white/60 transition-all cursor-pointer">
+<div class="size-20 rounded-full bg-gradient-to-tr from-primary to-white shadow-md text-white flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-12 transition-all">
+<span class="material-symbols-outlined text-5xl">add_circle</span>
+</div>
+<h3 class="font-display text-xl font-bold text-primary-dark dark:text-primary mb-1">Coming Soon</h3>
+<p class="text-gray-500 dark:text-gray-400 text-sm max-w-[200px]">
+                        More super cute games are being baked!
+                    </p>
+</article>
+</div>
+</section>
+<section class="w-full relative py-10">
+<div class="max-w-[1000px] mx-auto px-6 relative z-10">
+<div class="bg-gradient-to-r from-primary-dark via-primary to-primary-dark p-1 rounded-[3rem] shadow-pillowy">
+<div class="bg-white dark:bg-surface-dark rounded-[2.8rem] px-8 py-12 md:px-12 md:py-16 text-center">
+<div class="inline-block p-3 rounded-full bg-primary/20 mb-4 text-primary-dark">
+<span class="material-symbols-outlined text-4xl animate-bounce">mail</span>
+</div>
+<h3 class="font-display text-3xl md:text-4xl font-bold text-text-light dark:text-text-dark mb-4">Don't miss the fun!</h3>
+<p class="text-gray-500 dark:text-gray-300 mb-8 max-w-lg mx-auto">Join our sweet community and get notified when new adorable games launch.</p>
+<div class="flex flex-col sm:flex-row max-w-md mx-auto gap-3">
+<input class="flex-1 h-12 px-6 rounded-full bg-gray-50 dark:bg-black/20 border-gray-200 focus:border-primary focus:ring-primary text-sm shadow-inner" placeholder="Your email address" type="email"/>
+<button class="h-12 px-8 rounded-full bg-primary hover:bg-primary-dark text-white font-bold text-sm transition-all shadow-md hover:shadow-lg whitespace-nowrap transform active:scale-95">
+                            Subscribe
+                        </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="w-full bg-white dark:bg-surface-dark border-t border-primary/20 pt-16 pb-8 mt-12 rounded-t-[3rem] shadow-[0_-10px_40px_rgba(255,194,227,0.15)] relative z-20">
+<div class="max-w-[1280px] mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8">
+<div class="flex flex-col items-center md:items-start gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-2xl filled">videogame_asset</span>
+<span class="font-display font-bold text-lg text-text-light dark:text-text-dark">iankei<span class="text-primary-dark">.center</span></span>
+</div>
+<p class="text-sm text-gray-500 dark:text-gray-400">© 2024 iankei. Made with <span class="text-primary font-bold">❤</span> and sparkles.</p>
+</div>
+<div class="flex gap-8">
+<a class="text-sm font-bold text-gray-500 hover:text-primary transition-colors" href="#">Privacy</a>
+<a class="text-sm font-bold text-gray-500 hover:text-primary transition-colors" href="#">Terms</a>
+<a class="text-sm font-bold text-gray-500 hover:text-primary transition-colors" href="#">Contact</a>
+</div>
+<div class="flex gap-4">
+<a class="size-10 flex items-center justify-center rounded-full bg-primary/10 hover:bg-primary hover:text-white text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">share</span>
+</a>
+<a class="size-10 flex items-center justify-center rounded-full bg-primary/10 hover:bg-primary hover:text-white text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">mail</span>
+</a>
+</div>
+</div>
+</footer>
+</body></html>
